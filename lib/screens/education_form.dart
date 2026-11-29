@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/models/education.dart';
+import 'dart:typed_data';
 
 class EducationForm extends StatefulWidget {
   const EducationForm({super.key});
@@ -12,6 +19,7 @@ class _EducationFormPageState extends State<EducationForm> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _startController = TextEditingController();
   final TextEditingController _endController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
 
   String _educationName = "";
   DateTime? _educationStarted;
@@ -19,10 +27,85 @@ class _EducationFormPageState extends State<EducationForm> {
   String _educationEndedStr = "";
   String _educationStartedStr = "";
   String _category = "pendidikan";
+  XFile? _imageFile;
+  Uint8List? _imageBytes;
+  bool _isSubmitting = false;
 
   final List<String> _categories = [
     'pendidikan',
   ];
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final loggedIn = await ensureLoggedIn(context);
+
+    if (!mounted || !loggedIn) return;
+
+    final token = context.read<AuthState>().token;
+
+    if (token == null) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final newEducation = Education(
+      title: _educationName.trim(),
+      category: _category,
+      start: _educationStartedStr,
+      end: _educationEnded == null ? null : _educationEndedStr,
+    );
+
+    try {
+      await context.read<ApiClient>().createEducation(newEducation, token: token, imageFile: _imageFile);
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Berhasil!'),
+          content: const Text('Pendidikan berhasil ditambahkan.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      if (e.statusCode == 401) {
+        await context.read<AuthState>().logout();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        await ensureLoggedIn(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menambahkan pendidikan: ${e.statusCode}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +270,41 @@ class _EducationFormPageState extends State<EducationForm> {
                 ),
               ),
 
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text("Lambang Pendidikan"),
+                    if (_imageBytes != null)
+                      Image.memory(
+                        _imageBytes!,
+                        height: 200,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                      )
+                    else
+                      const Text("Belum memasukkan foto"),
+
+                    ElevatedButton.icon(
+                      onPressed: () async {
+                        final image = await _picker.pickImage(source: ImageSource.gallery);
+                        if (image == null) return;
+                        final bytes = await image.readAsBytes();
+                        if (!mounted) return;
+
+                        setState(() {
+                          _imageFile = image;
+                          _imageBytes = bytes;
+                        });
+                      },
+                      icon: const Icon(Icons.photo_library),
+                      label: const Text("Pilih Foto"),
+                    )
+                  ],
+                ),
+              ),
+
               Align(
                 alignment: AlignmentGeometry.bottomCenter,
                 child: Padding(
@@ -195,56 +313,7 @@ class _EducationFormPageState extends State<EducationForm> {
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(Colors.indigo),
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text(
-                                "Riwayat pendidikan berhasil ditambahkan!",
-                              ),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Nama Institusi Pendidikan: $_educationName',
-                                    ),
-                                    Text("Kategori: $_category"),
-                                    Text(
-                                      'Tanggal Memulai: $_educationStartedStr',
-                                    ),
-                                    Text(
-                                      'Tanggal Selesai: ${_educationEnded == null ? "Masih Berlangsung" : _educationEndedStr}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              actions: [
-                                TextButton(
-                                  child: const Text("OK"),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-
-                                    setState(() {
-                                      _educationName = "";
-                                      _educationStarted = null;
-                                      _educationEnded = null;
-                                      _educationStartedStr = "";
-                                      _educationEndedStr = "";
-                                      _category = "pendidikan";
-                                    });
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
+                    onPressed: _isSubmitting ? null : _submit,
                     child: const Text(
                       "Save",
                       style: TextStyle(color: Colors.white),

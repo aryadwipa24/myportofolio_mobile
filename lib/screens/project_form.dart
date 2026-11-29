@@ -238,7 +238,7 @@ class _ProjectFormPageState extends State<ProjectForm> {
                   },
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'URL proyek tidak boleh kosong!';
+                      return null;
                     }
 
                     final uri = Uri.tryParse(value.trim());

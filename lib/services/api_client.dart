@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/models/education.dart';
@@ -90,15 +91,37 @@ class ApiClient {
   Future<Education> createEducation(
     Education education, {
       required String token,
+      XFile? imageFile,
   }) async {
-    final response = await _client.post(
+    final request = http.MultipartRequest(
+      'POST',
       _uri('/api/v1/educations/'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-      },
-      body: jsonEncode(education.toJson()),
+    );
+
+    request.headers.addAll({
+      'Accept': 'application/json',
+      'Content-type': 'application/json; charset=UTF-8',
+      'Authorization': 'Token $token',
+    });
+    
+    education.toJson().forEach((k, v) {
+      if (v != null) {
+        request.fields[k] = v.toString();
+      }
+    });
+
+    if (imageFile != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          await imageFile.readAsBytes(),
+          filename: imageFile.name,
+        )
+      );
+    }
+
+    final response = await http.Response.fromStream(
+      await _client.send(request),
     );
 
     _ensureSuccess(response);
