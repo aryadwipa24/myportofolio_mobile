@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/widgets/project_card.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
@@ -9,7 +11,11 @@ class MyHomePage extends StatelessWidget {
   final String nama = "Arya Dwipa Wicaksana";
   final String kelas = "PBP E";
 
-  final List<ItemHomepage> items = [
+  @override
+  Widget build(BuildContext context) {
+    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+
+    final List<ItemHomepage> items = [
     ItemHomepage(
       "Lihat Proyek",
       Icons.folder,
@@ -31,14 +37,12 @@ class MyHomePage extends StatelessWidget {
       const Color.fromARGB(255, 105, 121, 221),
     ),
     ItemHomepage(
-      "Logout",
-      Icons.logout,
-      const Color.fromARGB(255, 239, 83, 80),
+      isLoggedIn ? "Logout" : 'Login',
+      isLoggedIn ? Icons.logout : Icons.login,
+      isLoggedIn ? const Color.fromARGB(255, 239, 83, 80) : Colors.green,
     ),
   ];
 
-  @override
-  Widget build(BuildContext context) {
     // Scaffold menyediakan struktur visual dasar halaman (AppBar, Body, SnackBar).
     return Scaffold(
       // AppBar menampilkan bar bagian atas halaman aplikasi.

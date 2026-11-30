@@ -109,11 +109,15 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: Text("Add Education"),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => EducationForm()),
-              );
+            onTap: () async {
+              final loggedIn = await ensureLoggedIn(context);
+              if (!context.mounted) return;
+              if (loggedIn) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ProjectForm()),
+                );
+              }
             },
           ),
 

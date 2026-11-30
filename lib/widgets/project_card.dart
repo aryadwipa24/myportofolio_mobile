@@ -51,10 +51,15 @@ class ItemCard extends StatelessWidget {
           }
 
           if (item.name == "Tambah Educations") {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => EducationForm()),
-            );
+            final loggedIn = await ensureLoggedIn(context);
+            if (!context.mounted) return;
+
+            if (loggedIn) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => EducationForm()),
+              );
+            }
           }
 
           if (item.name == "Lihat Educations") {
@@ -64,16 +69,18 @@ class ItemCard extends StatelessWidget {
             );
           }
 
+          if (item.name == "Login") {
+            await ensureLoggedIn(context);
+          }
+
           if (item.name == "Logout") {
-            if (context.read<AuthState>().isLoggedIn) {
-              await context.read<AuthState>().logout();
+            await context.read<AuthState>().logout();
 
-              if (!context.mounted) return;
+            if (!context.mounted) return;
 
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Logout berhasil')));
-            }
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Logout berhasil')),
+            );
           }
         },
         child: Container(
