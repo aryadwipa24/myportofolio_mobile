@@ -1,5 +1,114 @@
 Nama : Arya Dwipa Wicaksana NPM : 2506623111 Kelas : PBP E
 
+## Setup dan Instalasi
+
+### 1. Prerequisites
+
+Intsall:
+- Flutter SDK
+- Android SDK
+- ADB
+
+### 2. Clone Repository
+
+```bash
+git clone <URL_REPOSITORY_FLUTTER>
+cd myportofolio_mobile
+```
+
+### 3. Install Dependencies
+
+```bash
+flutter pub get
+```
+
+### 4. Generate Model Serialization
+
+Jalankan build_runner untuk menghasilkan file JSON serialization
+seperti `project.g.dart` dan `education.g.dart`.
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### 5. Menjalankan Aplikasi
+
+#### A. Django Lokal + Emulator Android
+
+Pastikan `10.0.2.2` sudah terdapat dalam `ALLOWED_HOSTS`
+pada `portofolio/settings.py`.
+
+Terminal 1 (repository Django):
+
+```bash
+python manage.py runserver
+```
+
+Terminal 2 (repository Flutter):
+
+```bash
+flutter run
+```
+
+Secara default, aplikasi menggunakan API_BASE_URL
+`http://10.0.2.2:8000`.
+
+#### B. Django Lokal + Chrome / Flutter Web
+
+Terminal 1 (repository Django):
+
+```bash
+python manage.py runserver
+```
+
+Terminal 2 (repository Flutter):
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+#### C. Django Lokal + Perangkat Android Fisik (via ADB)
+
+Terminal 1 (repository Django):
+
+```bash
+python manage.py runserver
+```
+
+Terminal 2 (repository Flutter):
+
+```bash
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+#### D. Django yang Sudah Di-deploy (PWS / PaaS)
+
+Untuk menjalankan aplikasi menggunakan backend Django
+yang sudah di-deploy:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://<domain-django>
+```
+
+Untuk menghasilkan APK yang terhubung dengan backend
+yang sudah di-deploy:
+
+```bash
+flutter build apk --dart-define=API_BASE_URL=https://<domain-django>
+```
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/projects/` | Mengambil daftar proyek |
+| POST | `/api/v1/projects/` | Menambahkan proyek |
+| GET | `/api/v1/educations/` | Mengambil daftar pendidikan |
+| POST | `/api/v1/educations/` | Menambahkan riwayat pendidikan |
+| POST | `/api/v1/auth/token/` | Mendapatkan token autentikasi |
+| POST | `/api/v1/auth/logout/` | Logout dan menghapus token |
+
 ### Tugas 7
 Saya menggunakan Gemini untuk membantu memahami penggunaan widget flutter
 
@@ -47,3 +156,14 @@ Metode yang digunakan untuk membuka formulir adalah Navigator.push jika dari men
 Salah satu contohnya ada di validator untuk mengecek waktu mulai pendidikan yang valid, jika belum mamasukkan akan memberikan pesan wajib dimasukkan atau jika tanggal yang dimasukkan tidak valid seperti memasukkan tanggal di masa depan akan memberikan pesan bahwa harus tanggal hari ini atau sebelumnya, tidak bisa tanggal besok.
 
 Validasi penting karena jika hanya mengandalkan jenis input atau papan ketik saja tidak menjamin data tersebut sesuai, valid, dan dapat diterima.
+
+### Tugas 9
+Saya Menggunakan Gemini AI untuk pengerjaan tugas ini di bagian cara untuk mengambil file gambar dari galeri dan mengirimkannya ke REST API agar dibuatkan education baru.
+
+1. @JsonSerializable(fieldRename: FieldRename.snake) digunakan agar proses serialisasi dan deserialisasi JSON dapat dilakukan secara otomatis, sekaligus menyesuaikan penamaan atribut Dart yang menggunakan camelCase dengan Django REST Framework yang menggunakan snake_case. Sedangkan, @JsonKey(includeToJson: false) digunakan agar atribut tertentu tetap dapat diterima dari backend melalui fromJson(), tetapi tidak ikut dikirimkan ke backend melalui toJson(). Map tidak digunakan karena untuk mengurangi kesalahan penamaan fieldnya. Contoh bugnya adalah misalkan tidak memakai @JsonSerializable(fieldRename: FieldRename.snake), bisa saja field data yang dikirimkan adalah techStack padahal di Django mengenalnya tech_stack.
+
+2. Future diinisialisasi di initstate() karena jika ditaruh di build maka setiap kali rebuild dapat menghasilkan Future baru dan mengirimkkan ulang HTTP request ke backend. Sedangkan initState() hanya dijalankan sekali untuk setiap instance State, HTTP request tidak dikirim ulang setiap kali terjadi rebuild. ApiException lebih baik daripada null karena dapat membedakan antara berhasil dan gagalnya HTTP request, sekaligus menyimpan informasi mengenai penyebab gagalnya. Sedangkan null tidak memberi tahu info sama sekali.
+
+3. myportfolio_mobile menggunakan TokenAuthentication karena mobile app hanya mengakses backend melalui REST API dan tidak bergantung pada mekanisme cookie dan session browser. Ketika pengguna berhasil login, Django mengembalikan token yang kemudian disimpan dalam AuthState. Token tersebut disertakan pada header setiap request yang membutuhkan autentikasi. SessionAuthentication tetap diaktifkan pada backend agar web tetap dapat menggunakan authentication session.
+
+4. Job build bertujuan untuk memastikan code dapat berjalan dengan benar sebelum aplikasi dikompilasi menjadi APK. Pemeriksaan yang dijalankan oleh very_good_workflows adalah build_runner untuk menghasilkan kode secara otomatis, dart format untuk memeriksa format penulisan kode, flutter analyze untuk melakukan analisis statis, flutter test untuk menjalankan pengujian, serta coverage check untuk memeriksa cakupan pengujian terhadap batas minimum yang ditentukan. Sedangkan, job build_apk untuk menghasilkan aplikasi Android dalam bentuk APK release yang dapat diunduh dan diinstal. Job ini hanya dijalankan apabila job build berhasil karena menggunakan needs: build. *.g.dart dimasukkan ke .gitignore karena untuk menghindari duplikat dan kemungkinan merge conflict pada saat dibuat otomatis melalui CI/CD.
