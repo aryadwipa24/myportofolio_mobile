@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/project.dart';
+import 'package:myportofolio_mobile/models/education.dart';
 
 class ApiException implements Exception {
   const ApiException(this.statusCode, this.message);
@@ -72,6 +74,59 @@ class ApiClient {
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
 
     return decoded['token'] as String;
+  }
+
+  Future<List<Education>> getEducations() async {
+    final response = await _client.get(
+      _uri('/api/v1/educations/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Education> createEducation(
+    Education education, {
+    required String token,
+    XFile? imageFile,
+  }) async {
+    final request = http.MultipartRequest('POST', _uri('/api/v1/educations/'));
+
+    request.headers.addAll({
+      'Accept': 'application/json',
+      'Content-type': 'application/json; charset=UTF-8',
+      'Authorization': 'Token $token',
+    });
+
+    education.toJson().forEach((k, v) {
+      if (v != null) {
+        request.fields[k] = v.toString();
+      }
+    });
+
+    if (imageFile != null) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          await imageFile.readAsBytes(),
+          filename: imageFile.name,
+        ),
+      );
+    }
+
+    final response = await http.Response.fromStream(
+      await _client.send(request),
+    );
+
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+
+    return Education.fromJson(decoded);
   }
 
   Future<void> logout({required String token}) async {

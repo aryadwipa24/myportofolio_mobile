@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
+import 'package:myportofolio_mobile/screens/education_list_screen.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
@@ -50,22 +51,33 @@ class ItemCard extends StatelessWidget {
           }
 
           if (item.name == "Tambah Educations") {
+            final loggedIn = await ensureLoggedIn(context);
+            if (!context.mounted) return;
+
+            if (loggedIn) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => EducationForm()),
+              );
+            }
+          }
+
+          if (item.name == "Lihat Educations") {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => EducationForm()),
+              MaterialPageRoute(builder: (context) => EducationListScreen()),
             );
           }
 
-          if (item.name == "Logout") {
-            if (context.read<AuthState>().isLoggedIn) {
-              await context.read<AuthState>().logout();
+          if (item.name == "Login") {
+            await ensureLoggedIn(context);
+          } else if (item.name == "Logout") {
+            await context.read<AuthState>().logout();
 
-              if (!context.mounted) return;
+            if (!context.mounted) return;
 
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Logout berhasil')));
-            }
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Logout berhasil')));
           }
         },
         child: Container(
