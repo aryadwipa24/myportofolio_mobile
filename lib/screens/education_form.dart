@@ -6,6 +6,7 @@ import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/models/education.dart';
+
 import 'dart:typed_data';
 
 class EducationForm extends StatefulWidget {
@@ -31,9 +32,7 @@ class _EducationFormPageState extends State<EducationForm> {
   Uint8List? _imageBytes;
   bool _isSubmitting = false;
 
-  final List<String> _categories = [
-    'pendidikan',
-  ];
+  final List<String> _categories = ['pendidikan'];
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -58,7 +57,11 @@ class _EducationFormPageState extends State<EducationForm> {
     );
 
     try {
-      await context.read<ApiClient>().createEducation(newEducation, token: token, imageFile: _imageFile);
+      await context.read<ApiClient>().createEducation(
+        newEducation,
+        token: token,
+        imageFile: _imageFile,
+      );
 
       if (!mounted) return;
 
@@ -95,7 +98,9 @@ class _EducationFormPageState extends State<EducationForm> {
         await ensureLoggedIn(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menambahkan pendidikan: ${e.statusCode}')),
+          SnackBar(
+            content: Text('Gagal menambahkan pendidikan: ${e.statusCode}'),
+          ),
         );
       }
     } finally {
@@ -288,7 +293,9 @@ class _EducationFormPageState extends State<EducationForm> {
 
                     ElevatedButton.icon(
                       onPressed: () async {
-                        final image = await _picker.pickImage(source: ImageSource.gallery);
+                        final image = await _picker.pickImage(
+                          source: ImageSource.gallery,
+                        );
                         if (image == null) return;
                         final bytes = await image.readAsBytes();
                         if (!mounted) return;
@@ -300,7 +307,7 @@ class _EducationFormPageState extends State<EducationForm> {
                       },
                       icon: const Icon(Icons.photo_library),
                       label: const Text("Pilih Foto"),
-                    )
+                    ),
                   ],
                 ),
               ),

@@ -71,16 +71,13 @@ class ItemCard extends StatelessWidget {
 
           if (item.name == "Login") {
             await ensureLoggedIn(context);
-          }
-
-          if (item.name == "Logout") {
+          } else if (item.name == "Logout") {
             await context.read<AuthState>().logout();
 
             if (!context.mounted) return;
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Logout berhasil')),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Logout berhasil')));
           }
         },
         child: Container(

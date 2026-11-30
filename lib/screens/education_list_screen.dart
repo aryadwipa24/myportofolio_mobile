@@ -63,7 +63,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
                       onPressed: _reload,
                       icon: const Icon(Icons.refresh),
                       label: const Text("Retry"),
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -99,9 +99,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
                     title: Text(education.title),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(education.category),
-                      ],
+                      children: [Text(education.category)],
                     ),
                     trailing: const Icon(Icons.arrow_forward),
                     onTap: () {
@@ -110,7 +108,7 @@ class _EducationListScreenState extends State<EducationListScreen> {
                         MaterialPageRoute(
                           builder: (context) =>
                               EducationDetailScreen(education: education),
-                        )
+                        ),
                       );
                     },
                   ),

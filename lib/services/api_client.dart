@@ -84,26 +84,24 @@ class ApiClient {
     _ensureSuccess(response);
 
     final decoded = jsonDecode(response.body) as List<dynamic>;
-    return decoded.map((item) => Education.fromJson(item as Map<String, dynamic>))
-                  .toList();
+    return decoded
+        .map((item) => Education.fromJson(item as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Education> createEducation(
     Education education, {
-      required String token,
-      XFile? imageFile,
+    required String token,
+    XFile? imageFile,
   }) async {
-    final request = http.MultipartRequest(
-      'POST',
-      _uri('/api/v1/educations/'),
-    );
+    final request = http.MultipartRequest('POST', _uri('/api/v1/educations/'));
 
     request.headers.addAll({
       'Accept': 'application/json',
       'Content-type': 'application/json; charset=UTF-8',
       'Authorization': 'Token $token',
     });
-    
+
     education.toJson().forEach((k, v) {
       if (v != null) {
         request.fields[k] = v.toString();
@@ -116,7 +114,7 @@ class ApiClient {
           'image',
           await imageFile.readAsBytes(),
           filename: imageFile.name,
-        )
+        ),
       );
     }
 

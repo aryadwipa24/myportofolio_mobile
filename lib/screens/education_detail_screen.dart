@@ -31,7 +31,9 @@ class EducationDetailScreen extends StatelessWidget {
             Text("Nama Institusi Pendidikan: ${education.title}"),
 
             const SizedBox(height: 8),
-            Text("Durasi Pendidikan: ${education.start} - ${education.end ?? 'Present'}"),
+            Text(
+              "Durasi Pendidikan: ${education.start} - ${education.end ?? 'Present'}",
+            ),
 
             const SizedBox(height: 8),
             Text("Kategori: ${education.category}"),

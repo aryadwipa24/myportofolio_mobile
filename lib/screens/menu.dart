@@ -5,7 +5,7 @@ import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
 class MyHomePage extends StatelessWidget {
-  MyHomePage({super.key});
+  const MyHomePage({super.key});
 
   final String npm = "250662111";
   final String nama = "Arya Dwipa Wicaksana";
@@ -16,32 +16,32 @@ class MyHomePage extends StatelessWidget {
     final isLoggedIn = context.watch<AuthState>().isLoggedIn;
 
     final List<ItemHomepage> items = [
-    ItemHomepage(
-      "Lihat Proyek",
-      Icons.folder,
-      const Color.fromARGB(255, 57, 73, 171),
-    ),
-    ItemHomepage(
-      "Tambah Proyek",
-      Icons.add_circle,
-      const Color.fromARGB(255, 105, 121, 221),
-    ),
-    ItemHomepage(
-      "Lihat Educations",
-      Icons.folder,
-      const Color.fromARGB(255, 57, 73, 171),
-    ),
-    ItemHomepage(
-      "Tambah Educations",
-      Icons.add_circle,
-      const Color.fromARGB(255, 105, 121, 221),
-    ),
-    ItemHomepage(
-      isLoggedIn ? "Logout" : 'Login',
-      isLoggedIn ? Icons.logout : Icons.login,
-      isLoggedIn ? const Color.fromARGB(255, 239, 83, 80) : Colors.green,
-    ),
-  ];
+      ItemHomepage(
+        "Lihat Proyek",
+        Icons.folder,
+        const Color.fromARGB(255, 57, 73, 171),
+      ),
+      ItemHomepage(
+        "Tambah Proyek",
+        Icons.add_circle,
+        const Color.fromARGB(255, 105, 121, 221),
+      ),
+      ItemHomepage(
+        "Lihat Educations",
+        Icons.folder,
+        const Color.fromARGB(255, 57, 73, 171),
+      ),
+      ItemHomepage(
+        "Tambah Educations",
+        Icons.add_circle,
+        const Color.fromARGB(255, 105, 121, 221),
+      ),
+      ItemHomepage(
+        isLoggedIn ? "Logout" : 'Login',
+        isLoggedIn ? Icons.logout : Icons.login,
+        isLoggedIn ? const Color.fromARGB(255, 239, 83, 80) : Colors.green,
+      ),
+    ];
 
     // Scaffold menyediakan struktur visual dasar halaman (AppBar, Body, SnackBar).
     return Scaffold(
